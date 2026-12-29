@@ -1,0 +1,67 @@
+
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+
+const canvas=document.querySelector('#game-canvas');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#d7a875');
+scene.fog=new THREE.Fog('#d7a875',58,118);
+const camera=new THREE.PerspectiveCamera(53,window.innerWidth/window.innerHeight,.1,180);
+const hemi=new THREE.HemisphereLight('#ffe3bd','#424b50',1.1);scene.add(hemi);
+const sun=new THREE.DirectionalLight('#fff0d7',2.2);sun.position.set(-24,38,-12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;scene.add(sun);
+const concrete=new THREE.MeshStandardMaterial({color:'#b8a795',roughness:.92});
+const darkConcrete=new THREE.MeshStandardMaterial({color:'#777c7a',roughness:.88});
+const metal=new THREE.MeshStandardMaterial({color:'#59646a',metalness:.72,roughness:.32});
+const wood=new THREE.MeshStandardMaterial({color:'#a9653e',roughness:.77});
+const green=new THREE.MeshStandardMaterial({color:'#566b55',roughness:.9});
+function box(w,h,d,material,x,y,z,rz=0){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);mesh.rotation.z=rz;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.MeshStandardMaterial({color:'#c6b6a1',roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=.32;ground.receiveShadow=true;scene.add(ground);
+// Yard boundary and warm industrial backdrop.
+box(68,5,1.2,darkConcrete,0,2.5,-29);box(1.2,5,56,darkConcrete,-34,2.5,-1);box(1.2,5,56,darkConcrete,34,2.5,-1);
+for(let i=-3;i<=3;i++)box(3.2,2.8,.22,wood,i*8,1.4,-28.3);
+// Banks, quarter pipes, fun boxes and ledges.
+box(15,.5,8,concrete,0,.62,-16);box(15,.5,8,concrete,0,.62,17);
+box(3.4,1.15,6,concrete,-3, .92,1,.08);box(3.2,.7,5,concrete,7,.7,-4,-.08);
+box(3.2,.28,5,wood,-2.8,1.22,1,.08);box(3,.25,4.8,wood,7,1.06,-4,-.08);
+box(2.5,.75,5,concrete,11,.72,7);box(2.7,.18,5.2,wood,11,1.18,7);
+// Rails and grind bars.
+for(const [x,z,len,angle] of [[3,3,7,0],[-10,-4,6,.22],[14,-9,5,-.25]]){const rail=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,len,10),metal);rail.rotation.x=Math.PI/2;rail.rotation.z=angle;rail.position.set(x,1.05,z);rail.castShadow=true;scene.add(rail);for(const dz of [-len*.38,len*.38])box(.13,.96,.13,metal,x, .52,z+dz)}
+// Simple benches and planters add scale around the riding area.
+for(const [x,z] of [[-21,-4],[21,4]]){box(4,.18,1.1,wood,x,.95,z);for(const dx of [-1.4,1.4])box(.16,.95,.16,metal,x+dx,.48,z)}
+for(const [x,z] of [[-24,10],[24,-12]]){box(3,.65,2,green,x,.65,z);box(3.1,.12,2.1,wood,x,1.02,z)}
+// Palm silhouettes against the yard walls.
+for(const [x,z] of [[-29,-20],[29,-17],[-29,17],[29,17]]){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,6,7),wood);trunk.position.set(x,3.3,z);trunk.castShadow=true;scene.add(trunk);for(let n=0;n<7;n++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.32,4,5),green);leaf.position.set(x+Math.cos(n*Math.PI/3.5)*1.25,6.1,z+Math.sin(n*Math.PI/3.5)*1.25);leaf.rotation.z=Math.cos(n*Math.PI/3.5)*.8;leaf.rotation.x=Math.sin(n*Math.PI/3.5)*.8;scene.add(leaf)}}
+// Skater and board are deliberately lightweight procedural meshes.
+const skater=new THREE.Group();scene.add(skater);
+const deck=new THREE.Group();skater.add(deck);
+const board=new THREE.Mesh(new THREE.BoxGeometry(.48,.12,1.55),wood);board.position.y=.2;board.castShadow=true;deck.add(board);
+const grip=new THREE.Mesh(new THREE.BoxGeometry(.43,.025,1.42),new THREE.MeshStandardMaterial({color:'#26343a',roughness:.78}));grip.position.y=.27;deck.add(grip);
+for(const z of [-.48,.48]){const truck=new THREE.Mesh(new THREE.BoxGeometry(.58,.08,.12),metal);truck.position.set(0,.12,z);deck.add(truck);for(const x of [-.28,.28]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.1,12),new THREE.MeshStandardMaterial({color:'#d8c8a9',roughness:.7}));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.09,z);deck.add(wheel)}}
+const body=new THREE.Group();body.position.y=.45;skater.add(body);
+const shirt=new THREE.Mesh(new THREE.BoxGeometry(.58,.78,.34),new THREE.MeshStandardMaterial({color:'#d0643e',roughness:.8}));shirt.position.y=.63;shirt.castShadow=true;body.add(shirt);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),new THREE.MeshStandardMaterial({color:'#d7a67d',roughness:.85}));head.position.y=1.18;head.castShadow=true;body.add(head);
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.25,16,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:'#263b42',roughness:.8}));cap.position.y=1.34;body.add(cap);
+const limbMat=new THREE.MeshStandardMaterial({color:'#263b42',roughness:.85});
+function limb(x,y,z,length,thickness,rotation){const m=new THREE.Mesh(new THREE.BoxGeometry(thickness,length,thickness),limbMat);m.position.set(x,y,z);m.rotation.z=rotation;m.castShadow=true;body.add(m)}
+limb(-.18,.13,0,.72,.18,-.16);limb(.18,.13,0,.72,.18,.16);limb(-.38,.68,0,.62,.14,-.38);limb(.38,.68,0,.62,.14,.38);
+const clockEl=document.querySelector('#clock'),scoreEl=document.querySelector('#score'),comboEl=document.querySelector('#combo-value'),comboBox=document.querySelector('#combo'),comboFill=document.querySelector('#combo-meter'),speedEl=document.querySelector('#speed'),speedFill=document.querySelector('#speed-bar'),trickName=document.querySelector('#trick-name'),toast=document.querySelector('#toast');let started=false,ended=false,timeLeft=120,score=0,best=Number(localStorage.getItem('concreteBest')||0),speed=0,heading=0,air=0,vertical=0,runCombo=0,comboTimer=0,comboMultiplier=1,spin=0;document.querySelector('#best').textContent=String(best).padStart(6,'0');
+const held=new Set(),justPressed=new Set();window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(!held.has(k))justPressed.add(k);held.add(k);if(!started&&(k==='enter'||k===' '))begin();if(ended&&k==='enter')reset()});window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>held.clear());
+function begin(){if(started)return;started=true;document.querySelector('#center-message').classList.add('dismiss');document.querySelector('#status-line').textContent='RUN IN PROGRESS';setTimeout(()=>toast.classList.add('fade'),2100)}document.querySelector('#start-btn').addEventListener('click',begin);document.querySelector('#restart-btn').addEventListener('click',reset);
+function reset(){started=false;ended=false;timeLeft=120;score=0;speed=0;heading=0;air=0;vertical=0;runCombo=0;comboTimer=0;skater.position.set(0,0,-11);skater.rotation.set(0,0,0);document.querySelector('#end-screen').classList.add('hidden');document.querySelector('#center-message').classList.remove('dismiss');document.querySelector('#status-line').textContent='READY TO RIDE';toast.classList.remove('fade');toast.textContent='PUSH TO GET MOVING';updateHUD()}
+function doTrick(type){const trick=['KICKFLIP','SHOVE-IT','METHOD'][type-1]||'KICKFLIP';const points=(type===3?450:type===2?300:250)+Math.floor(Math.abs(speed)*16);runCombo+=points*comboMultiplier;comboTimer=3.1;comboMultiplier=Math.min(5,comboMultiplier+.25);trickName.textContent=trick+'  ×'+comboMultiplier.toFixed(1);comboBox.classList.add('active');if(air<=0){score+=Math.floor(points*.4);runCombo=0;comboMultiplier=1;trickName.textContent='NO AIR — SMALL SCORE';comboTimer=.9}document.querySelector('#status-line').textContent=trick+'!';if(type===1)spin+=Math.PI*2;else if(type===2)spin-=Math.PI;else{body.rotation.z=.75;setTimeout(()=>body.rotation.z=0,400)}}
+function land(){if(air>0&&runCombo>0){const banked=Math.round(runCombo);score+=banked;comboEl.textContent=banked.toLocaleString();trickName.textContent='CLEAN LANDING  ×'+comboMultiplier.toFixed(1);toast.textContent='CLEAN LANDING  +'+banked.toLocaleString();toast.classList.remove('fade');setTimeout(()=>toast.classList.add('fade'),1200);document.querySelector('#status-line').textContent='LINE BANKED';if(score>best){best=score;localStorage.setItem('concreteBest',best)}}else if(air>0){trickName.textContent='NO LINE — OLLIE +50';score+=50}air=0;vertical=0;runCombo=0;comboMultiplier=1;comboTimer=0}
+function updateHUD(){scoreEl.textContent=String(score).padStart(6,'0');clockEl.textContent=Math.floor(timeLeft/60)+':'+String(Math.ceil(timeLeft%60)).padStart(2,'0');document.querySelector('#clock-progress').style.transform=`scaleX(${Math.max(0,timeLeft/120)})`;comboEl.textContent=Math.round(runCombo).toLocaleString();comboFill.style.transform=`scaleX(${Math.max(0,comboTimer/3.1)})`;speedEl.textContent=Math.round(speed*13);speedFill.style.transform=`scaleX(${Math.min(1,speed/12)})`;document.querySelector('#best').textContent=String(best).padStart(6,'0')}
+function finish(){ended=true;document.querySelector('#end-screen').classList.remove('hidden');document.querySelector('#final-score').textContent=String(score).padStart(6,'0');document.querySelector('#session-message').textContent=score>10000?'The concrete remembers. So does everybody watching.':score>3000?'A solid session. Come back when your legs stop shaking.':'The park is still here. Your next line is waiting.';document.querySelector('#status-line').textContent='SESSION COMPLETE'}
+skater.position.set(0,0,-11);const lookAt=new THREE.Vector3(0,1,0);let camPos=new THREE.Vector3();function getGroundY(x,z){let y=.35;if(Math.abs(x)>14.2&&Math.abs(x)<27&&Math.abs(z)<6.2)y=Math.max(y,.35+(Math.abs(x)-14.2)*.19);if(z<-12&&z>-21&&Math.abs(x)<7)y=Math.max(y,.35+(-z-12)*.36);if(z>13&&z<21&&Math.abs(x)<7)y=Math.max(y,.35+(z-13)*.29);if(x>-4.7&&x<-.9&&z>-2&&z<4)y=Math.max(y,1.08);if(x>5.8&&x<8.2&&z>-7.5&&z<-.5)y=Math.max(y,.83);return y}
+function trickInput(){if(justPressed.has('1'))doTrick(1);if(justPressed.has('2'))doTrick(2);if(justPressed.has('3'))doTrick(3);if(justPressed.has(' ')&&air<=0&&started){vertical=7.8;air=.001;document.querySelector('#air-tag').classList.add('on');document.querySelector('#status-line').textContent='OLLIE!'}}
+function tick(dt){if(started&&!ended){timeLeft=Math.max(0,timeLeft-dt);if(timeLeft===0)finish();const f=held.has('w')||held.has('arrowup'),b=held.has('s')||held.has('arrowdown'),l=held.has('a')||held.has('arrowleft'),r=held.has('d')||held.has('arrowright');if(f)speed=Math.min(12,speed+dt*4.8);if(b)speed=Math.max(-3,speed-dt*6);if(!f&&!b)speed*=Math.pow(.985,dt*60);heading+=(Number(r)-Number(l))*dt*(1.15+Math.min(Math.abs(speed),8)*.055);skater.rotation.y=heading;skater.position.x+=Math.sin(heading)*speed*dt;skater.position.z+=Math.cos(heading)*speed*dt;skater.position.x=THREE.MathUtils.clamp(skater.position.x,-31,31);skater.position.z=THREE.MathUtils.clamp(skater.position.z,-24,24);const gY=getGroundY(skater.position.x,skater.position.z);if(air>0){air+=dt;vertical-=18*dt;skater.position.y+=vertical*dt;if(skater.position.y<=gY){skater.position.y=gY;document.querySelector('#air-tag').classList.remove('on');land()}}else skater.position.y+=(gY-skater.position.y)*Math.min(1,dt*12);trickInput();if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0){runCombo=0;comboMultiplier=1;comboBox.classList.remove('active');if(air<=0)trickName.textContent='BUILD YOUR LINE'}}const moving=Math.abs(speed);body.position.y=(air>0?Math.sin(air*8)*.035:Math.sin(performance.now()*.012)*Math.min(moving*.0015,.018));body.rotation.z+=(0-body.rotation.z)*dt*5;deck.rotation.z+=(0-deck.rotation.z)*dt*5;if(spin!==0){skater.rotation.y+=spin*dt*4;spin*=Math.exp(-dt*5);if(Math.abs(spin)<.03)spin=0}}
+ const tx=skater.position.x-Math.sin(heading)*8,tz=skater.position.z-Math.cos(heading)*8;camPos.set(tx,skater.position.y+7.5,tz);camera.position.lerp(camPos,1-Math.exp(-dt*2.7));lookAt.set(skater.position.x+Math.sin(heading)*2,skater.position.y+1.1,skater.position.z+Math.cos(heading)*2);camera.lookAt(lookAt);updateHUD();justPressed.clear()}
+let previous=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-previous)/1000);previous=now;tick(dt);renderer.render(scene,camera)}requestAnimationFrame(animate);addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+for(const button of document.querySelectorAll('[data-hold]')){const key=button.dataset.hold;const down=e=>{e.preventDefault();held.add(key);if(!started)begin();if(key==='space')justPressed.add(' ')};const up=e=>{e.preventDefault();held.delete(key)};button.addEventListener('pointerdown',down);button.addEventListener('pointerup',up);button.addEventListener('pointercancel',up);button.addEventListener('pointerleave',up)}document.querySelector('#touch-trick').addEventListener('pointerdown',e=>{e.preventDefault();if(!started)begin();doTrick(Math.floor(Math.random()*3)+1)});document.querySelector('#sound-btn').addEventListener('click',()=>{const btn=document.querySelector('#sound-btn');btn.innerHTML=btn.textContent.includes('ON')?'♪ <span>SOUND OFF</span>':'♪ <span>SOUND ON</span>'});

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#101a20" />
+  <title>Concrete Dreams — Skate Session</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game-canvas" aria-label="3D skate park game"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Concrete Dreams home"><span class="brand-mark">CD</span><span>CONCRETE<br><b>DREAMS</b></span></a>
+      <div class="session-tag"><span class="live-dot"></span> SESSION 01 <i>/</i> THE YARD</div>
+      <button id="sound-btn" class="icon-btn" aria-label="Toggle sound">♪ <span>SOUND ON</span></button>
+    </header>
+    <section class="hud" aria-live="polite">
+      <div class="run-clock"><div class="label">TIME LEFT</div><div class="clock" id="clock">2:00</div><div class="clock-track"><i id="clock-progress"></i></div></div>
+      <div class="score-block"><div class="label">RUN SCORE</div><div class="score" id="score">000000</div><div class="best">BEST <span id="best">000000</span></div></div>
+      <div class="combo" id="combo"><span class="combo-kicker">CURRENT LINE</span><strong id="combo-value">0</strong><small>POINTS</small><div class="combo-meter"><i id="combo-meter"></i></div><div id="trick-name" class="trick-name">BUILD YOUR LINE</div></div>
+    </section>
+    <div class="speed-wrap"><div class="speed-label">SPEED <b id="speed">0</b><small>KM/H</small></div><div class="speed-bar"><i id="speed-bar"></i></div></div>
+    <div class="toast" id="toast">PUSH TO GET MOVING</div>
+    <div class="controls-hint" id="controls-hint"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><em>RIDE</em><span class="key">SPACE</span><em>OLLIE</em><span class="key">1</span><span class="key">2</span><span class="key">3</span><em>TRICKS</em></div>
+    <div class="air-tag" id="air-tag">AIRBORNE</div>
+    <div class="center-message" id="center-message"><div class="small-caps">THE YARD — EST. 1994</div><h1>MAKE<br><i>YOUR</i> LINE.</h1><p>Two minutes. One park. No rules but your own.</p><button id="start-btn" class="start-btn">DROP IN <span>→</span></button><div class="start-note">PRESS ENTER OR TAP TO START</div></div>
+    <div class="end-screen hidden" id="end-screen"><div class="small-caps">SESSION COMPLETE</div><h2>THAT'S A<br><i>WRAP.</i></h2><div class="final-label">FINAL SCORE</div><div id="final-score" class="final-score">000000</div><div id="session-message" class="session-message">The concrete remembers.</div><button id="restart-btn" class="start-btn">SKATE AGAIN <span>↻</span></button></div>
+    <footer class="bottomline"><span>FREE SKATE <b>·</b> 120 SEC RUN</span><span class="park-name">THE YARD <i>—</i> CALIFORNIA</span><span id="status-line">READY TO RIDE</span></footer>
+    <div class="mobile-controls" id="mobile-controls">
+      <div class="touch-pad"><button data-hold="a">◀</button><button data-hold="w">▲</button><button data-hold="d">▶</button></div>
+      <div class="touch-actions"><button id="touch-trick" class="touch-trick">FLIP</button><button data-hold="space" class="touch-ollie">OLLIE</button></div>
+    </div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
